@@ -1,212 +1,220 @@
 package com.example.finalproject_patterns.dao;
-import com.example.finalproject_patterns.Database;
 
-import java.sql.*;
-import java.util.*;
-import java.util.logging.Logger;
+import com.example.finalproject_patterns.exception.DataAccessException;
+import com.example.finalproject_patterns.exception.ExceptionTranslator;
+import com.example.finalproject_patterns.models.Registration;
+import com.example.finalproject_patterns.models.RegistrationStatus;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 public class RegistrationDao {
 
-    private static final Logger logger =
-            Logger.getLogger(RegistrationDao.class.getName());
+    private static final String SELECT =
+            "SELECT registration_id, account_id, conference_id, status, " +
+                    "registration_date, waitlist_position FROM REGISTRATION ";
 
-    public void createRegistration(int userId, int conferenceId)
-            throws SQLException {
-
-        String checkUser = "SELECT id FROM users WHERE id = ?";
-        String checkConference = "SELECT id FROM conferences WHERE id = ?";
-        String checkDuplicate = "SELECT id FROM registrations WHERE user_id = ? AND conference_id = ?";
-
-        String checkCapacity = "UPDATE conferences SET current_enrollment = current_enrollment + 1 WHERE id = ? AND current_enrollment < capacity";
-
-        String getPosition = "SELECT COALESCE(MAX(waiting_position), 0) + 1 FROM registrations WHERE conference_id = ? AND status = 'WAITLISTED'";
-
-        String insert = "INSERT INTO registrations (user_id, conference_id, status, waiting_position) VALUES (?, ?, ?, ?)";
-
-        try (Connection conn = Database.getConnection()) {
-
-            conn.setAutoCommit(false);
-
-            try {
-                try (PreparedStatement stmt = conn.prepareStatement(checkUser)) {
-                    stmt.setInt(1, userId);
-
-                    try (ResultSet rs = stmt.executeQuery()) {
-                        if (!rs.next()) {
-                            throw new SQLException("User does not exist.");
-                        }
-                    }
-                }
-
-                try (PreparedStatement stmt = conn.prepareStatement(checkConference)) {
-                    stmt.setInt(1, conferenceId);
-
-                    try (ResultSet rs = stmt.executeQuery()) {
-                        if (!rs.next()) {
-                            throw new SQLException("Conference does not exist.");
-                        }
-                    }
-                }
-
-                try (PreparedStatement stmt = conn.prepareStatement(checkDuplicate)) {
-                    stmt.setInt(1, userId);
-                    stmt.setInt(2, conferenceId);
-
-                    try (ResultSet rs = stmt.executeQuery()) {
-                        if (rs.next()) {
-                            throw new SQLException("User is already registered.");
-                        }
-                    }
-                }
-
-                int result;
-
-                try (PreparedStatement stmt = conn.prepareStatement(checkCapacity)) {
-                    stmt.setInt(1, conferenceId);
-                    result = stmt.executeUpdate();
-                }
-
-                String status;
-                int position = 0;
-
-                if (result > 0) {
-                    status = "CONFIRMED";
-                } else {
-                    status = "WAITLISTED";
-
-                    try (PreparedStatement stmt = conn.prepareStatement(getPosition)) {
-                        stmt.setInt(1, conferenceId);
-
-                        try (ResultSet rs = stmt.executeQuery()) {
-                            rs.next();
-                            position = rs.getInt(1);
-                        }
-                    }
-                }
-
-                try (PreparedStatement stmt = conn.prepareStatement(insert)) {
-                    stmt.setInt(1, userId);
-                    stmt.setInt(2, conferenceId);
-                    stmt.setString(3, status);
-                    stmt.setInt(4, position);
-
-                    stmt.executeUpdate();
-                }
-
-                conn.commit();
-
-            } catch (SQLException e) {
-                conn.rollback();
-                logger.severe("Error creating registration: " + e.getMessage());
-                throw e;
-
-            } finally {
-                conn.setAutoCommit(true);
+    public Registration insert(Connection conn, int accountId, int conferenceId,
+                               RegistrationStatus status, Integer waitlistPosition) {
+        String sql = "INSERT INTO REGISTRATION (account_id, conference_id, status, waitlist_position) " +
+                "VALUES (?, ?, ?, ?)";
+        try (PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            stmt.setInt(1, accountId);
+            stmt.setInt(2, conferenceId);
+            stmt.setString(3, status.name());
+            if (waitlistPosition == null) {
+                stmt.setNull(4, java.sql.Types.INTEGER);
+            } else {
+                stmt.setInt(4, waitlistPosition);
             }
-
+            stmt.executeUpdate();
+            try (ResultSet keys = stmt.getGeneratedKeys()) {
+                if (keys.next()) {
+                    return findById(conn, keys.getInt(1))
+                            .orElseThrow(() -> new DataAccessException("Inserted registration not found"));
+                }
+            }
         } catch (SQLException e) {
-            logger.severe("Database error: " + e.getMessage());
-            throw e;
+            throw ExceptionTranslator.translate("inserting registration", e);
+        }
+        throw new DataAccessException("Registration was inserted but no id was returned");
+    }
+
+    public void promote(Connection conn, int registrationId) {
+        String sql = "UPDATE REGISTRATION SET status = 'CONFIRMED', waitlist_position = NULL " +
+                "WHERE registration_id = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, registrationId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw ExceptionTranslator.translate("promoting registration", e);
         }
     }
 
-    public Map<String, Object> getRegistration(int id)
-            throws SQLException {
+    public void updateWaitlistPosition(Connection conn, int registrationId, int newPosition) {
+        String sql = "UPDATE REGISTRATION SET waitlist_position = ? WHERE registration_id = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, newPosition);
+            stmt.setInt(2, registrationId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw ExceptionTranslator.translate("updating waitlist position", e);
+        }
+    }
 
-        String sql = "SELECT * FROM registrations WHERE id = ?";
-        Map<String, Object> registration = new HashMap<>();
+    public void renumberWaitlist(Connection conn, int conferenceId) {
+        List<Registration> waitlist = findWaitlist(conn, conferenceId);
+        for (int i = 0; i < waitlist.size(); i++) {
+            Registration r = waitlist.get(i);
+            int expected = i + 1;
+            if (r.getWaitlistPosition() == null || r.getWaitlistPosition() != expected) {
+                updateWaitlistPosition(conn, r.getRegistrationId(), expected);
+            }
+        }
+    }
 
-        try (Connection conn = Database.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+    public void delete(Connection conn, int registrationId) {
+        String sql = "DELETE FROM REGISTRATION WHERE registration_id = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, registrationId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw ExceptionTranslator.translate("deleting registration", e);
+        }
+    }
 
-            stmt.setInt(1, id);
+    public Optional<Registration> findById(Connection conn, int registrationId) {
+        return findOne(conn, SELECT + "WHERE registration_id = ?", registrationId, null,
+                "finding registration by id");
+    }
 
+    public Optional<Registration> find(Connection conn, int accountId, int conferenceId) {
+        return findOne(conn, SELECT + "WHERE account_id = ? AND conference_id = ?", accountId, conferenceId,
+                "finding registration");
+    }
+
+    public List<Registration> findAll(Connection conn) {
+        return findMany(conn, SELECT + "ORDER BY conference_id, status, waitlist_position",
+                null, null, "listing registrations");
+    }
+
+    public List<Registration> findByAccount(Connection conn, int accountId) {
+        return findMany(conn, SELECT + "WHERE account_id = ? ORDER BY status, conference_id",
+                accountId, null, "listing registrations by account");
+    }
+
+    public List<Registration> findConfirmed(Connection conn, int conferenceId) {
+        return findMany(conn,
+                SELECT + "WHERE conference_id = ? AND status = 'CONFIRMED' ORDER BY registration_date, registration_id",
+                conferenceId, null, "listing confirmed registrations");
+    }
+
+    public List<Registration> findWaitlist(Connection conn, int conferenceId) {
+        return findMany(conn,
+                SELECT + "WHERE conference_id = ? AND status = 'WAITLISTED' ORDER BY waitlist_position",
+                conferenceId, null, "listing waitlist");
+    }
+
+    public int countConfirmed(Connection conn, int conferenceId) {
+        String sql = "SELECT COUNT(*) FROM REGISTRATION WHERE conference_id = ? AND status = 'CONFIRMED'";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, conferenceId);
             try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        } catch (SQLException e) {
+            throw ExceptionTranslator.translate("counting confirmed registrations", e);
+        }
+    }
 
-                if (rs.next()) {
-                    registration.put("id", rs.getInt("id"));
-                    registration.put("user_id", rs.getInt("user_id"));
-                    registration.put("conference_id", rs.getInt("conference_id"));
-                    registration.put("status", rs.getString("status"));
-                    registration.put("waiting_position", rs.getInt("waiting_position"));
+    public Optional<Integer> getSeatsLeft(Connection conn, int conferenceId) {
+        String sql = "SELECT c.capacity - " +
+                "(SELECT COUNT(*) FROM REGISTRATION r " +
+                " WHERE r.conference_id = c.conference_id AND r.status = 'CONFIRMED') AS seats_left " +
+                "FROM CONFERENCE c WHERE c.conference_id = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, conferenceId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() ? Optional.of(Math.max(0, rs.getInt("seats_left"))) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw ExceptionTranslator.translate("computing seats left", e);
+        }
+    }
 
-                    return registration;
+    public int nextWaitlistPosition(Connection conn, int conferenceId) {
+        String sql = "SELECT COALESCE(MAX(waitlist_position), 0) + 1 FROM REGISTRATION " +
+                "WHERE conference_id = ? AND status = 'WAITLISTED'";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, conferenceId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 1;
+            }
+        } catch (SQLException e) {
+            throw ExceptionTranslator.translate("computing next waitlist position", e);
+        }
+    }
+
+    public boolean hasScheduleConflict(Connection conn, int accountId, int conferenceId) {
+        String sql = "SELECT 1 FROM REGISTRATION r " +
+                "JOIN CONFERENCE other ON other.conference_id = r.conference_id " +
+                "JOIN CONFERENCE target ON target.conference_id = ? " +
+                "WHERE r.account_id = ? AND r.status = 'CONFIRMED' " +
+                "AND other.conference_id <> target.conference_id " +
+                "AND other.start_datetime < target.end_datetime " +
+                "AND target.start_datetime < other.end_datetime " +
+                "LIMIT 1";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, conferenceId);
+            stmt.setInt(2, accountId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            throw ExceptionTranslator.translate("checking schedule conflict", e);
+        }
+    }
+
+    private Optional<Registration> findOne(Connection conn, String sql, Integer p1, Integer p2, String action) {
+        List<Registration> rows = findMany(conn, sql, p1, p2, action);
+        return rows.isEmpty() ? Optional.empty() : Optional.of(rows.get(0));
+    }
+
+    private List<Registration> findMany(Connection conn, String sql, Integer p1, Integer p2, String action) {
+        List<Registration> rows = new ArrayList<>();
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            if (p1 != null) {
+                stmt.setInt(1, p1);
+            }
+            if (p2 != null) {
+                stmt.setInt(2, p2);
+            }
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    rows.add(map(rs));
                 }
             }
-
         } catch (SQLException e) {
-            logger.severe("Error getting registration: " + e.getMessage());
-            throw e;
+            throw ExceptionTranslator.translate(action, e);
         }
-
-        return null;
+        return rows;
     }
 
-    public List<Map<String, Object>> getAllRegistrations()
-            throws SQLException {
-
-        String sql = "SELECT * FROM registrations";
-        List<Map<String, Object>> registrations = new ArrayList<>();
-
-        try (Connection conn = Database.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
-
-            while (rs.next()) {
-                Map<String, Object> registration = new HashMap<>();
-
-                registration.put("id", rs.getInt("id"));
-                registration.put("user_id", rs.getInt("user_id"));
-                registration.put("conference_id", rs.getInt("conference_id"));
-                registration.put("status", rs.getString("status"));
-                registration.put("waiting_position", rs.getInt("waiting_position"));
-
-                registrations.add(registration);
-            }
-
-        } catch (SQLException e) {
-            logger.severe("Error getting registrations: " + e.getMessage());
-            throw e;
-        }
-
-        return registrations;
-    }
-
-    public void updateRegistration(int id, String status,
-                                   int waitingPosition)
-            throws SQLException {
-
-        String sql = "UPDATE registrations SET status = ?, waiting_position = ? WHERE id = ?";
-
-        try (Connection conn = Database.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setString(1, status);
-            stmt.setInt(2, waitingPosition);
-            stmt.setInt(3, id);
-
-            stmt.executeUpdate();
-
-        } catch (SQLException e) {
-            logger.severe("Error updating registration: " + e.getMessage());
-            throw e;
-        }
-    }
-
-    public void deleteRegistration(int id) throws SQLException {
-
-        String sql = "DELETE FROM registrations WHERE id = ?";
-
-        try (Connection conn = Database.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, id);
-            stmt.executeUpdate();
-
-        } catch (SQLException e) {
-            logger.severe("Error deleting registration: " + e.getMessage());
-            throw e;
-        }
+    private Registration map(ResultSet rs) throws SQLException {
+        int position = rs.getInt("waitlist_position");
+        Integer waitlistPosition = rs.wasNull() ? null : position;
+        return new Registration(
+                rs.getInt("registration_id"),
+                rs.getInt("account_id"),
+                rs.getInt("conference_id"),
+                rs.getString("status"),
+                rs.getString("registration_date"),
+                waitlistPosition);
     }
 }
-

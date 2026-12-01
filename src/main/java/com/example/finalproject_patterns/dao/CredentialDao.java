@@ -1,128 +1,98 @@
 package com.example.finalproject_patterns.dao;
-import com.example.finalproject_patterns.Database;
-import java.sql.*;
-import java.util.*;
-import java.util.logging.Logger;
+
+import com.example.finalproject_patterns.exception.ExceptionTranslator;
+import com.example.finalproject_patterns.models.Credential;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Optional;
 
 public class CredentialDao {
 
-    private static final Logger logger =
-            Logger.getLogger(CredentialDao.class.getName());
+    private static final String SELECT =
+            "SELECT account_id, email, password_hash FROM USER_CREDENTIALS ";
 
-    public void createCredential(int userId, String username,
-                                 String passwordHash) throws SQLException {
-
-        String sql = "INSERT INTO credentials (user_id, username, password_hash) VALUES (?, ?, ?)";
-
-        try (Connection conn = Database.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, userId);
-            stmt.setString(2, username);
+    public void create(Connection conn, int accountId, String email, String passwordHash) {
+        String sql = "INSERT INTO USER_CREDENTIALS (account_id, email, password_hash) VALUES (?, ?, ?)";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, accountId);
+            stmt.setString(2, email);
             stmt.setString(3, passwordHash);
-
             stmt.executeUpdate();
-
         } catch (SQLException e) {
-            logger.severe("Error creating credential: " + e.getMessage());
-            throw e;
+            throw ExceptionTranslator.translate("creating credentials", e);
         }
     }
 
-    public Map<String, Object> getCredential(String username)
-            throws SQLException {
+    public Optional<Credential> findByEmail(Connection conn, String email) {
+        return findOne(conn, SELECT + "WHERE email = ? COLLATE NOCASE", email, "finding credentials by email");
+    }
 
-        String sql = "SELECT * FROM credentials WHERE username = ?";
-        Map<String, Object> credential = new HashMap<>();
-
-        try (Connection conn = Database.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setString(1, username);
-
+    public Optional<Credential> findByAccountId(Connection conn, int accountId) {
+        String sql = SELECT + "WHERE account_id = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, accountId);
             try (ResultSet rs = stmt.executeQuery()) {
-
-                if (rs.next()) {
-                    credential.put("id", rs.getInt("id"));
-                    credential.put("user_id", rs.getInt("user_id"));
-                    credential.put("username", rs.getString("username"));
-                    credential.put("password_hash", rs.getString("password_hash"));
-
-                    return credential;
-                }
+                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
             }
-
         } catch (SQLException e) {
-            logger.severe("Error getting credential: " + e.getMessage());
-            throw e;
+            throw ExceptionTranslator.translate("finding credentials by account", e);
         }
-
-        return null;
     }
 
-    public List<Map<String, Object>> getAllCredentials()
-            throws SQLException {
+    public boolean emailExists(Connection conn, String email) {
+        return findByEmail(conn, email).isPresent();
+    }
 
-        String sql = "SELECT * FROM credentials";
-        List<Map<String, Object>> credentials = new ArrayList<>();
+    public void updatePassword(Connection conn, int accountId, String newPasswordHash) {
+        String sql = "UPDATE USER_CREDENTIALS SET password_hash = ? WHERE account_id = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, newPasswordHash);
+            stmt.setInt(2, accountId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw ExceptionTranslator.translate("updating password", e);
+        }
+    }
 
-        try (Connection conn = Database.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
+    public void updateEmail(Connection conn, int accountId, String newEmail) {
+        String sql = "UPDATE USER_CREDENTIALS SET email = ? WHERE account_id = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, newEmail);
+            stmt.setInt(2, accountId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw ExceptionTranslator.translate("updating email", e);
+        }
+    }
 
-            while (rs.next()) {
-                Map<String, Object> credential = new HashMap<>();
+    public void delete(Connection conn, int accountId) {
+        String sql = "DELETE FROM USER_CREDENTIALS WHERE account_id = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, accountId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw ExceptionTranslator.translate("deleting credentials", e);
+        }
+    }
 
-                credential.put("id", rs.getInt("id"));
-                credential.put("user_id", rs.getInt("user_id"));
-                credential.put("username", rs.getString("username"));
-                credential.put("password_hash", rs.getString("password_hash"));
-
-                credentials.add(credential);
+    private Optional<Credential> findOne(Connection conn, String sql, String param, String action) {
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, param);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
             }
-
         } catch (SQLException e) {
-            logger.severe("Error getting credentials: " + e.getMessage());
-            throw e;
-        }
-
-        return credentials;
-    }
-
-    public void updateCredential(int id, String username,
-                                 String passwordHash) throws SQLException {
-
-        String sql = "UPDATE credentials SET username = ?, password_hash = ? WHERE id = ?";
-
-        try (Connection conn = Database.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setString(1, username);
-            stmt.setString(2, passwordHash);
-            stmt.setInt(3, id);
-
-            stmt.executeUpdate();
-
-        } catch (SQLException e) {
-            logger.severe("Error updating credential: " + e.getMessage());
-            throw e;
+            throw ExceptionTranslator.translate(action, e);
         }
     }
 
-    public void deleteCredential(int id) throws SQLException {
-
-        String sql = "DELETE FROM credentials WHERE id = ?";
-
-        try (Connection conn = Database.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, id);
-            stmt.executeUpdate();
-
-        } catch (SQLException e) {
-            logger.severe("Error deleting credential: " + e.getMessage());
-            throw e;
-        }
+    private Credential map(ResultSet rs) throws SQLException {
+        return new Credential(
+                rs.getInt("account_id"),
+                rs.getString("email"),
+                rs.getString("password_hash"));
     }
 }
-

@@ -44,7 +44,7 @@ VALUES
      'Science Campus'),
 
     (3, 'Software Development Workshop',
-     30, '2027-05-20 09:30:00',
+     2, '2027-05-20 09:30:00',
      '2027-05-20 12:30:00',
      'Room 204');
 
@@ -54,3 +54,18 @@ INSERT INTO REGISTRATION
 VALUES
     (1, 2, 1, 'CONFIRMED',
      '2027-01-05 10:00:00', NULL),
+
+    (2, 3, 1, 'CONFIRMED',
+     '2027-01-06 11:30:00', NULL),
+
+    (3, 2, 2, 'CONFIRMED',
+     '2027-01-07 09:15:00', NULL),
+
+    (4, 2, 3, 'CONFIRMED',
+     '2027-01-08 14:00:00', NULL),
+
+    (5, 3, 3, 'CONFIRMED',
+     '2027-01-09 16:45:00', NULL),
+
+    (6, 4, 3, 'WAITLISTED',
+     '2027-01-10 08:20:00', 1);

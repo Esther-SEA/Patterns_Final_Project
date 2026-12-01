@@ -10,6 +10,7 @@ import java.io.IOException;
 public class FinalApplication extends Application {
     @Override
     public void start(Stage stage) throws IOException {
+        DatabaseInitializer.initializeIfNeeded();
         FXMLLoader fxmlLoader = new FXMLLoader(FinalApplication.class.getResource("login.fxml"));
         Scene scene = new Scene(fxmlLoader.load());
         stage.setTitle("Login");

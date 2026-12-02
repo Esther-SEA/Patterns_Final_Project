@@ -1,7 +1,6 @@
 package com.example.finalproject_patterns.models;
 
 public class Conference {
-
     private int conferenceId;
     private String title;
     private int capacity;
@@ -18,6 +17,10 @@ public class Conference {
         this.endDatetime = endDatetime;
         this.venue = venue;
         this.seatsLeft = seatsLeft;
+    }
+
+    public Conference(String title, int capacity, String startDatetime, String endDatetime, String venue) {
+        this(0, title, capacity, startDatetime, endDatetime, venue, capacity);
     }
 
     public int getConferenceId() {

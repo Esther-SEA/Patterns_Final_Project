@@ -1,148 +1,94 @@
 package com.example.finalproject_patterns.dao;
-import com.example.finalproject_patterns.Database;
-
 import java.sql.*;
 import java.util.*;
-import java.util.logging.Logger;
-
+import com.example.finalproject_patterns.exception.DataAccessException;
+import com.example.finalproject_patterns.exception.ExceptionTranslator;
 import com.example.finalproject_patterns.models.Conference;
 
-import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.logging.Level;
-
 public class ConferenceDao {
-    private static final Logger logger = Logger.getLogger(ConferenceDao.class.getName());
 
-    public void createConference(String title, int capacity, String startDatetime, String endDatetime, String venue) throws SQLException {
-        String sql = "INSERT INTO CONFERENCE " +
-                "(title, capacity, start_datetime, end_datetime, venue) " +
+    private static final String SELECT =
+            "SELECT c.conference_id, c.title, c.capacity, c.start_datetime, c.end_datetime, c.venue, " +
+                    "MAX(0, c.capacity - COUNT(r.registration_id)) AS seats_left " +
+                    "FROM CONFERENCE c " +
+                    "LEFT JOIN REGISTRATION r " +
+                    "ON r.conference_id = c.conference_id AND r.status = 'CONFIRMED' ";
+
+    public Conference create(Connection conn, Conference conference) {
+        String sql = "INSERT INTO CONFERENCE (title, capacity, start_datetime, end_datetime, venue) " +
                 "VALUES (?, ?, ?, ?, ?)";
-
-        try (Connection conn = Database.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setString(1, title);
-            stmt.setInt(2, capacity);
-            stmt.setString(3, startDatetime);
-            stmt.setString(4, endDatetime);
-            stmt.setString(5, venue);
-
+        try (PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            stmt.setString(1, conference.getTitle());
+            stmt.setInt(2, conference.getCapacity());
+            stmt.setString(3, conference.getStartDatetime());
+            stmt.setString(4, conference.getEndDatetime());
+            stmt.setString(5, conference.getVenue());
             stmt.executeUpdate();
-
-        } catch (SQLException e) {
-            logger.log(Level.SEVERE, "Error creating conference", e);
-            throw e;
-        }
-    }
-
-    public Conference getConference(int id) throws SQLException {
-
-        String sql = "SELECT c.conference_id, c.title, c.capacity, " +
-                "c.start_datetime, c.end_datetime, c.venue, " +
-                "(c.capacity - COUNT(r.registration_id)) AS seats_left " +
-                "FROM CONFERENCE c " +
-                "LEFT JOIN REGISTRATION r " +
-                "ON c.conference_id = r.conference_id " +
-                "AND r.status = 'CONFIRMED' " +
-                "WHERE c.conference_id = ? " +
-                "GROUP BY c.conference_id";
-
-        try (Connection conn = Database.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, id);
-
-            try (ResultSet rs = stmt.executeQuery()) {
-
-                if (rs.next()) {
-                    return createConferenceFromResult(rs);
+            try (ResultSet keys = stmt.getGeneratedKeys()) {
+                if (keys.next()) {
+                    return findById(conn, keys.getInt(1))
+                            .orElseThrow(() -> new DataAccessException("Inserted conference not found"));
                 }
             }
-
         } catch (SQLException e) {
-            logger.log(Level.SEVERE, "Error getting conference", e);
-            throw e;
+            throw ExceptionTranslator.translate("creating conference", e);
         }
-
-        return null;
+        throw new DataAccessException("Conference was inserted but no id was returned");
     }
 
-    public List<Conference> getAllConferences() throws SQLException {
-
-        List<Conference> conferences = new ArrayList<>();
-
-        String sql = "SELECT c.conference_id, c.title, c.capacity, " +
-                "c.start_datetime, c.end_datetime, c.venue, " +
-                "(c.capacity - COUNT(r.registration_id)) AS seats_left " +
-                "FROM CONFERENCE c " +
-                "LEFT JOIN REGISTRATION r " +
-                "ON c.conference_id = r.conference_id " +
-                "AND r.status = 'CONFIRMED' " +
-                "GROUP BY c.conference_id";
-
-        try (Connection conn = Database.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
-
-            while (rs.next()) {
-                conferences.add(createConferenceFromResult(rs));
+    public Optional<Conference> findById(Connection conn, int conferenceId) {
+        String sql = SELECT + "WHERE c.conference_id = ? GROUP BY c.conference_id";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, conferenceId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
             }
-
         } catch (SQLException e) {
-            logger.log(Level.SEVERE, "Error getting conferences", e);
-            throw e;
+            throw ExceptionTranslator.translate("finding conference by id", e);
         }
+    }
 
+    public List<Conference> findAll(Connection conn) {
+        String sql = SELECT + "GROUP BY c.conference_id ORDER BY c.start_datetime";
+        List<Conference> conferences = new ArrayList<>();
+        try (PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                conferences.add(map(rs));
+            }
+        } catch (SQLException e) {
+            throw ExceptionTranslator.translate("listing conferences", e);
+        }
         return conferences;
     }
 
-    public void updateConference(int id, String title, int capacity,
-                                 String startDatetime, String endDatetime,
-                                 String venue) throws SQLException {
-
+    public void update(Connection conn, Conference conference) {
         String sql = "UPDATE CONFERENCE SET title = ?, capacity = ?, " +
-                "start_datetime = ?, end_datetime = ?, venue = ? " +
-                "WHERE conference_id = ?";
-
-        try (Connection conn = Database.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setString(1, title);
-            stmt.setInt(2, capacity);
-            stmt.setString(3, startDatetime);
-            stmt.setString(4, endDatetime);
-            stmt.setString(5, venue);
-            stmt.setInt(6, id);
+                "start_datetime = ?, end_datetime = ?, venue = ? WHERE conference_id = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, conference.getTitle());
+            stmt.setInt(2, conference.getCapacity());
+            stmt.setString(3, conference.getStartDatetime());
+            stmt.setString(4, conference.getEndDatetime());
+            stmt.setString(5, conference.getVenue());
+            stmt.setInt(6, conference.getConferenceId());
             stmt.executeUpdate();
-
         } catch (SQLException e) {
-            logger.log(Level.SEVERE, "Error updating conference", e);
-            throw e;
+            throw ExceptionTranslator.translate("updating conference", e);
         }
     }
 
-    public void deleteConference(int id) throws SQLException {
-
+    public void delete(Connection conn, int conferenceId) {
         String sql = "DELETE FROM CONFERENCE WHERE conference_id = ?";
-
-        try (Connection conn = Database.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, id);
-
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, conferenceId);
             stmt.executeUpdate();
-
         } catch (SQLException e) {
-            logger.log(Level.SEVERE, "Error deleting conference", e);
-            throw e;
+            throw ExceptionTranslator.translate("deleting conference", e);
         }
     }
 
-    private Conference createConferenceFromResult(ResultSet rs)
-            throws SQLException {
-
+    private Conference map(ResultSet rs) throws SQLException {
         return new Conference(
                 rs.getInt("conference_id"),
                 rs.getString("title"),
@@ -150,7 +96,6 @@ public class ConferenceDao {
                 rs.getString("start_datetime"),
                 rs.getString("end_datetime"),
                 rs.getString("venue"),
-                rs.getInt("seats_left")
-        );
+                rs.getInt("seats_left"));
     }
 }

@@ -36,5 +36,5 @@ public class User {
         return email;
     }
 
-    public boolean isAdmin() {return false;}
+    public boolean isAdmin() {return role==Role.ADMIN;}
 }

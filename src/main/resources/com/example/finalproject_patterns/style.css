@@ -53,3 +53,86 @@ table-view,
     -fx-background-radius:30px;
     -fx-background-color: white;
 }
+
+.logField{
+    -fx-background-radius: 20px;
+    -fx-border-radius: 20px;
+}
+
+.login{
+    -fx-background-radius:30px;
+    -fx-border-radius: 20x;
+    -fx-background-color: #6C63FF;
+}
+
+.sign{
+    -fx-background-radius:30px;
+    -fx-border-radius: 20x;
+    -fx-background-color: white;
+}
+
+.bgLogin{
+    -fx-background-radius:30px;
+    -fx-border-radius: 20x;
+    -fx-background-color: linear-gradient(
+            to bottom,
+            #6C63FF,
+            rgba(255, 150, 200, 0.2)
+    );
+}
+
+.translate{
+    -fx-background-color: transparent;
+    -fx-border-color: white;
+}
+
+.languageBox {
+    -fx-background-color: rgba(255, 255, 255, 0.15);
+    -fx-background-radius: 20px;
+    -fx-border-color: rgba(255, 255, 255, 0.4);
+    -fx-border-radius: 20px;
+    -fx-border-width: 1px;
+    -fx-padding: 3px;
+}
+
+.languageBox .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+}
+
+.languageBox .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.languageBox .arrow {
+    -fx-background-color: white;
+}
+
+.languageBox:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.25);
+}
+
+
+.languageBox .list-view {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+}
+
+.languageBox .list-cell {
+    -fx-text-fill: #333333;
+    -fx-padding: 8px;
+}
+
+.languageBox .list-cell:hover {
+    -fx-background-color: #eeeaff;
+}
+
+.languageBox .label{
+    -fx-text-fill: white;
+}
+
+.languageBox .context-menu .label {
+    -fx-text-fill: black;
+}

@@ -1,26 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ChoiceBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
-<VBox alignment="CENTER" prefHeight="280.0" prefWidth="354.0" spacing="20.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.LoginController">
+<VBox alignment="CENTER" prefHeight="442.0" prefWidth="394.0" spacing="20.0" style="-fx-background-color: white;" stylesheets="@style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.LoginController">
     <padding>
         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
     </padding>
    <children>
-      <Pane prefHeight="251.0" prefWidth="314.0">
+      <Pane prefHeight="374.0" prefWidth="314.0" styleClass="bgLogin" stylesheets="@style.css">
          <children>
-             <Label layoutX="-7.0" layoutY="-3.5" text="Login to existing Account">
+             <Label fx:id="welcome" layoutX="67.0" layoutY="60.0" text="Login to existing Account" textFill="WHITE">
                  <font>
-                     <Font name="Arial Rounded MT Bold" size="12.0" />
+                     <Font name="Arial Rounded MT Bold" size="18.0" />
                  </font></Label>
-            <TextField fx:id="emailID" layoutX="38.0" layoutY="44.0" prefHeight="25.0" prefWidth="237.0" promptText="Email" />
-            <TextField fx:id="passwordID" layoutX="38.0" layoutY="92.0" prefHeight="25.0" prefWidth="237.0" promptText="Password" />
-            <Button fx:id="signupbuttonID" layoutX="238.0" layoutY="214.0" mnemonicParsing="false" onAction="#signupClick" prefHeight="25.0" prefWidth="74.0" text="Sign up" />
-            <Button fx:id="loginbuttonID" layoutX="38.0" layoutY="153.0" mnemonicParsing="false" onAction="#loginClick" prefHeight="25.0" prefWidth="237.0" text="Login" />
-            <ChoiceBox layoutX="222.0" layoutY="-12.0" prefHeight="18.0" prefWidth="106.0" />
+            <TextField fx:id="emailID" layoutX="41.0" layoutY="104.0" prefHeight="40.0" prefWidth="273.0" promptText="Email" styleClass="logField" stylesheets="@style.css">
+               <font>
+                  <Font size="16.0" />
+               </font></TextField>
+            <TextField fx:id="passwordID" layoutX="41.0" layoutY="167.0" prefHeight="40.0" prefWidth="273.0" promptText="Password" styleClass="logField" stylesheets="@style.css">
+               <font>
+                  <Font size="16.0" />
+               </font></TextField>
+            <Button fx:id="signupbuttonID" layoutX="245.0" layoutY="316.0" mnemonicParsing="false" onAction="#signupClick" prefHeight="31.0" prefWidth="74.0" styleClass="sign" stylesheets="@style.css" text="Sign up" />
+            <Button fx:id="loginbuttonID" layoutX="73.0" layoutY="233.0" mnemonicParsing="false" onAction="#loginClick" prefHeight="40.0" prefWidth="209.0" styleClass="login" stylesheets="@style.css" text="Login" textFill="WHITE">
+               <font>
+                  <Font name="System Bold" size="18.0" />
+               </font></Button>
+            <ChoiceBox fx:id="lBox" layoutX="193.0" layoutY="14.0" onAction="#changeLanguage" prefHeight="25.0" prefWidth="135.0" styleClass="languageBox" stylesheets="@style.css" />
          </children>
       </Pane>
    </children>

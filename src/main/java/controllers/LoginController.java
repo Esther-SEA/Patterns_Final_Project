@@ -7,11 +7,14 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 import java.io.IOException;
 
 public class LoginController {
+    @FXML
+    private Label welcome;
     @FXML
     private Button loginbuttonID;
 
@@ -25,8 +28,34 @@ public class LoginController {
     private TextField passwordID;
 
     @FXML
+    private ChoiceBox<String> lBox;
+
+    @FXML
     public void initialize() {
         Platform.runLater(() -> emailID.getParent().requestFocus());
+        lBox.getItems().addAll("EN", "FR");
+        lBox.setValue("EN");
+    }
+
+    @FXML
+    void changeLanguage(ActionEvent event) {
+        String language = lBox.getValue();
+
+        if (language.equals("EN")) {
+            welcome.setText("Login to existing Account");
+            emailID.setPromptText("Email");
+            passwordID.setPromptText("Password");
+            loginbuttonID.setText("Login");
+            signupbuttonID.setText("Sign up");
+
+        } else if (language.equals("FR")) {
+            welcome.setText("Connectez-vous à votre compte");
+            emailID.setPromptText("Courriel");
+            passwordID.setPromptText("Mot de passe");
+            loginbuttonID.setText("Connexion");
+            signupbuttonID.setText("Inscription");
+            welcome.setLayoutX(40);
+        }
     }
 
     @FXML

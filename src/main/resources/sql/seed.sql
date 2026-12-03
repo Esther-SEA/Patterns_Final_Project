@@ -1,5 +1,11 @@
 PRAGMA foreign_keys = ON;
 
+-- Login passwords for these sample users:
+--   admin@example.com   Admin123!
+--   alex@example.com    Password123!
+--   sam@example.com     Password123!
+--   jordan@example.com  Password123!
+
 INSERT INTO ACCOUNT (account_id, role)
 VALUES
     (1, 'ADMIN'),
@@ -15,19 +21,19 @@ VALUES
     (4, 4, 'Jordan Smith', 24);
 
 INSERT INTO USER_CREDENTIALS
-    (account_id, email, password_hash)
+(account_id, email, password_hash)
 VALUES
     (1, 'admin@example.com',
-    'pbkdf2_sha256$120000$00112233445566778899aabbccddeeff$096ce3d769ae8c9e7b0cb059050d419d6555d94d8a83911f8d25eb3f0aa97155'),
+     'pbkdf2_sha256$120000$aa66b5cb3536143fc467edde266b76a3$4b24cc5abd374813e4c23ad54bf60c58397245fe306beb0bc9a721a95793ee1a'),
 
     (2, 'alex@example.com',
-    'pbkdf2_sha256$120000$102132435465768798a9bacbdcedfe0f$950eab538a510f66b6a160c0b8e1d79fe273ae2e3436db0f08a88e182eedf78c'),
+     'pbkdf2_sha256$120000$f8c9154cd008d8b0e16f87d01324df7d$bd475148424f52b1b22141cc22c5be9928481e306c018e8221d8582a4434da51'),
 
     (3, 'sam@example.com',
-    'pbkdf2_sha256$120000$ffeeddccbbaa99887766554433221100$ea230ccca591a73545613cfb0243bc465462384b7b44aba8651b87bd91f9add6'),
+     'pbkdf2_sha256$120000$27c795acbc2a7382ffe815f09ec475c5$acea88e925ba8a2a3286c14be08719c9176067faa9ee53800aab6cc5286cddf9'),
 
     (4, 'jordan@example.com',
-    'pbkdf2_sha256$120000$102132435465768798a9bacbdcedfe0f$950eab538a510f66b6a160c0b8e1d79fe273ae2e3436db0f08a88e182eedf78c');
+     'pbkdf2_sha256$120000$d0aa38caba86d9196c24e18d8a29ad3d$5f1786d0e51bcf1d600a6422d8809e25ebb8a9da972884fb0f5880d5141daaf4');
 
 INSERT INTO CONFERENCE
     (conference_id, title, capacity,

@@ -1,6 +1,9 @@
 package controllers;
 
+import com.example.finalproject_patterns.service.AuthService;
 import com.example.finalproject_patterns.FinalApplication;
+import com.example.finalproject_patterns.exception.DataAccessException;
+import com.example.finalproject_patterns.models.User;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -15,6 +18,7 @@ import java.io.IOException;
 public class LoginController {
     @FXML
     private Label welcome;
+
     @FXML
     private Button loginbuttonID;
 
@@ -23,6 +27,8 @@ public class LoginController {
 
     @FXML
     private TextField emailID;
+
+
 
     @FXML
     private TextField passwordID;
@@ -63,6 +69,8 @@ public class LoginController {
         FXMLLoader fxmlLoader = new FXMLLoader(FinalApplication.class.getResource("signup.fxml"));
         Scene scene = new Scene(fxmlLoader.load());
         Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+        String css = FinalApplication.class.getResource("style.css").toExternalForm();
+        scene.getStylesheets().add(css);
         stage.setTitle("Sign up");
         stage.setScene(scene);
         stage.show();
@@ -70,14 +78,48 @@ public class LoginController {
 
     @FXML
     private void loginClick(ActionEvent event) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(FinalApplication.class.getResource("registration.fxml"));
+        String email = emailID.getText().trim();
+        String password = passwordID.getText();
+
+        if (email.isEmpty() || password.isEmpty()) {
+            showError("Please enter your email and password.");
+            return;
+        }
+
+        // Check the email + password against the database
+        User user;
+        try {
+            user = AuthService.login(email, password);   // also saves the user in Session
+        } catch (AuthService.AuthException e) {
+            showError(e.getMessage());          // "Wrong email or password."
+            return;
+        } catch (DataAccessException e) {
+            showError("Could not reach the database. Please try again.");
+            return;
+        }
+
+        // Admins and participants go to different dashboards
+        String fxml = "registration.fxml";
+        String title = "Participant Dashboard";
+        if (user.isAdmin()) {
+            fxml = "adminDashboard.fxml";
+            title = "Administrator Dashboard";
+        }
+
+        FXMLLoader fxmlLoader = new FXMLLoader(FinalApplication.class.getResource(fxml));
         Scene scene = new Scene(fxmlLoader.load());
         String css = FinalApplication.class.getResource("style.css").toExternalForm();
         scene.getStylesheets().add(css);
         Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-        stage.setTitle("Participant Dashboard");
+        stage.setTitle(title);
         stage.setScene(scene);
         stage.show();
+    }
+    private void showError(String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR, message, ButtonType.OK);
+        alert.setHeaderText(null);
+        alert.setTitle("Login");
+        alert.showAndWait();
     }
 
 }

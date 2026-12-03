@@ -29,6 +29,9 @@ public class SignupController {
     private TextField emailID;
 
     @FXML
+    private TextField nameId;
+
+    @FXML
     private TextField passwordID;
 
     @FXML

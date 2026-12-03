@@ -1,9 +1,38 @@
 .registration {
     -fx-background-color: linear-gradient(to bottom right,#4B488F,#222147,#0E0C25,#0C0A1E);
 }
+.table-view {
+    -fx-background-color: #f4eaf2;
+    -fx-control-inner-background: #f4eaf2;
+    -fx-table-cell-border-color: #e2cddd;
+    -fx-text-background-color: #333333;
+}
 
-.semiTrans{
-        -fx-background-color: rgba(0, 0, 0, 0.3);
+/* Table header */
+.table-view .column-header-background {
+    -fx-background-color: #d8b8d0;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #333333;
+    -fx-font-weight: bold;
+}
+
+/* Table rows */
+.table-row-cell {
+    -fx-background-color: #f4eaf2;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #ead9e6;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #b982ad;
+}
+
+.table-row-cell:selected .text {
+    -fx-fill: white;
 }
 
 table-view,
@@ -41,8 +70,8 @@ table-view,
 
 .cancelB{
     -fx-background-radius:30px;
-    -fx-background-color: transparent;
-    -fx-border-color: black;
+    -fx-background-color: rgba(255, 255, 255, 0.4);
+    -fx-border-color: rgba(255, 255, 255, 0.9);
     -fx-border-radius: 30px;
     -fx-border-width: 1px 1px 1px 1px;
     -fx-text-fill: white;
@@ -52,11 +81,6 @@ table-view,
 .logout{
     -fx-background-radius:30px;
     -fx-background-color: white;
-}
-
-.logField{
-    -fx-background-radius: 20px;
-    -fx-border-radius: 20px;
 }
 
 .login{
@@ -71,7 +95,7 @@ table-view,
     -fx-background-color: white;
 }
 
-.bgLogin{
+.bgLogin , .bgSignup{
     -fx-background-radius:30px;
     -fx-border-radius: 20x;
     -fx-background-color: linear-gradient(
@@ -79,6 +103,10 @@ table-view,
             #6C63FF,
             rgba(255, 150, 200, 0.2)
     );
+}
+
+.bg{
+    -fx-background-color:rgba(0, 0, 255, 0.2);
 }
 
 .translate{
@@ -136,3 +164,37 @@ table-view,
 .languageBox .context-menu .label {
     -fx-text-fill: black;
 }
+
+
+.signupField, .logField{
+    -fx-background-radius: 20px;
+    -fx-border-radius: 20px;
+    -fx-background-color:  rgba(255, 255, 255, 0.6);
+    -fx-border-color: rgba(255, 255, 255, 0.4);
+    -fx-padding: 8px;
+}
+
+.backLogin {
+    -fx-background-radius: 30px;
+    -fx-border-radius: 30px;
+    -fx-background-color: white;
+    -fx-text-fill: #6C63FF;
+}
+
+.bgSignup {
+    -fx-background-radius: 30px;
+    -fx-border-radius: 30px;
+    -fx-background-color: linear-gradient(
+            to bottom,
+            #D8B4FE,
+            #FFF1F5
+    );
+}
+
+.signupButton {
+    -fx-background-radius: 30px;
+    -fx-border-radius: 30px;
+    -fx-background-color: #C084FC;
+    -fx-text-fill: white;
+}
+

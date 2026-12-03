@@ -18,10 +18,10 @@ import java.util.Optional;
 
 public class RegistrationService {
 
-    private final ConferenceDao conferenceDao = new ConferenceDao();
-    private final RegistrationDao registrationDao = new RegistrationDao();
+    private static final ConferenceDao conferenceDao = new ConferenceDao();
+    private static final RegistrationDao registrationDao = new RegistrationDao();
 
-    public Registration register(User user, int conferenceId) {
+    public static Registration register(User user, int conferenceId) {
 
         try (Connection conn = Database.getConnection()) {
             conn.setAutoCommit(false);
@@ -160,7 +160,7 @@ public class RegistrationService {
         registrationDao.renumberWaitlist(conn, conferenceId);
     }
 
-    private void rollback(Connection conn, RuntimeException e) {
+    private static void rollback(Connection conn, RuntimeException e) {
         try {
             conn.rollback();
         } catch (SQLException rollbackError) {
@@ -168,7 +168,7 @@ public class RegistrationService {
         }
     }
 
-    private RuntimeException translate(RuntimeException e) {
+    private static RuntimeException translate(RuntimeException e) {
 
         if (e instanceof ServiceException) {
             return e;

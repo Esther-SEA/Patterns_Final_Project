@@ -1,10 +1,12 @@
 package controllers;
 
+import com.example.finalproject_patterns.FinalApplication;
 import com.example.finalproject_patterns.models.Conference;
 import com.example.finalproject_patterns.service.CurrentSession;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -73,12 +75,19 @@ public class AdminDashController {
         loadConferences();
     }
 
-    public void addConference(ActionEvent actionEvent) {
-
+    public void addConference(ActionEvent event) throws IOException {
+        openForm(event, null);
     }
 
-    public void editConference(ActionEvent actionEvent) {
-
+    public void editConference(ActionEvent event) throws IOException {
+        Conference selected = conferenceTable.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION, "Select a conference to edit first.");
+            alert.setHeaderText(null);
+            alert.showAndWait();
+            return;
+        }
+        openForm(event, selected);
     }
 
     public void deleteConference(ActionEvent actionEvent) {
@@ -200,5 +209,21 @@ public class AdminDashController {
             alert.setContentText("Could not log out.");
             alert.showAndWait();
         }
+    }
+
+    private void openForm(ActionEvent event, Conference conference) throws IOException {
+        FXMLLoader loader = new FXMLLoader(FinalApplication.class.getResource("conferenceForm.fxml"));
+        Scene scene = new Scene(loader.load());
+        scene.getStylesheets().add(FinalApplication.class.getResource("style.css").toExternalForm());
+
+        if (conference != null) {
+            FormController form = loader.getController();   // the form's controller
+            form.setConference(conference);                 // fill in the boxes
+        }
+
+        Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+        stage.setTitle(conference == null ? "Add conference" : "Edit conference");
+        stage.setScene(scene);
+        stage.show();
     }
 }

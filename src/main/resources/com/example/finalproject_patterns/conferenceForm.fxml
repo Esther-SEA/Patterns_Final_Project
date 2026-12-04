@@ -5,13 +5,13 @@
 
 <AnchorPane prefHeight="377.0" prefWidth="363.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.FormController">
    <children>
-      <TextField fx:id="nameId" layoutX="30.0" layoutY="51.0" promptText="Name" />
-      <TextField fx:id="descriptionId" layoutX="31.0" layoutY="99.0" promptText="Description" />
-      <TextField fx:id="locationId" layoutX="31.0" layoutY="152.0" promptText="Location" />
-      <TextField fx:id="startId" layoutX="32.0" layoutY="212.0" promptText="Start" />
-      <TextField fx:id="endId" layoutX="31.0" layoutY="265.0" promptText="End" />
-      <TextField fx:id="capacityId" layoutX="33.0" layoutY="323.0" promptText="Capacity" />
-      <Button layoutX="204.0" layoutY="264.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="137.0" text="Save" />
-      <Button layoutX="206.0" layoutY="323.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="138.0" text="Cancel" />
+      <Label fx:id="formTitle" layoutX="30.0" layoutY="14.0" style="-fx-font-size: 16px; -fx-font-weight: bold;" text="Add conference" />
+      <TextField fx:id="nameId" layoutX="32.0" layoutY="61.0" promptText="Name" />
+      <TextField fx:id="locationId" layoutX="32.0" layoutY="117.0" promptText="Location" />
+      <TextField fx:id="startId" layoutX="32.0" layoutY="176.0" promptText="Start" />
+      <TextField fx:id="endId" layoutX="32.0" layoutY="238.0" promptText="End" />
+      <TextField fx:id="capacityId" layoutX="32.0" layoutY="297.0" promptText="Capacity" />
+      <Button layoutX="206.0" layoutY="237.0" mnemonicParsing="false" onAction="#saveClick" prefHeight="26.0" prefWidth="137.0" text="Save" />
+      <Button layoutX="205.0" layoutY="296.0" mnemonicParsing="false" onAction="#cancelClick" prefHeight="26.0" prefWidth="138.0" text="Cancel" />
    </children>
 </AnchorPane>

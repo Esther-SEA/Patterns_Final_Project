@@ -72,8 +72,6 @@ public class RegistrationController {
     private TableColumn<Registration, String> statusColumn;
 
 
-
-
     private User currentUser;
     private RegistrationService registrationService = new RegistrationService();
 

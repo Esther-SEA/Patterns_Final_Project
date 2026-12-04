@@ -1,6 +1,7 @@
 package controllers;
 
 import com.example.finalproject_patterns.models.Conference;
+import com.example.finalproject_patterns.service.CurrentSession;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -134,10 +135,6 @@ public class AdminDashController {
         }
     }
 
-    public void logout(ActionEvent actionEvent) {
-
-    }
-
     private void loadConferences() {
         try (Connection conn = Database.getConnection()) {
 
@@ -171,6 +168,37 @@ public class AdminDashController {
         } catch (Exception e) {
             e.printStackTrace();
             return new ArrayList<>();
+        }
+    }
+
+    @FXML
+    private void logout(ActionEvent event) {
+        try {
+            CurrentSession.logout();
+
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/com/example/finalproject_patterns/login.fxml")
+            );
+
+            Parent root = loader.load();
+            Scene scene = new Scene(root);
+
+            scene.getStylesheets().add(
+                    getClass().getResource("/com/example/finalproject_patterns/style.css").toExternalForm()
+            );
+
+            Stage stage = (Stage) logout.getScene().getWindow();
+
+            stage.setTitle("Login");
+            stage.setScene(scene);
+            stage.show();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setContentText("Could not log out.");
+            alert.showAndWait();
         }
     }
 }

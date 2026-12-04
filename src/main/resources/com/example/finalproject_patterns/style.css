@@ -197,4 +197,23 @@ table-view,
     -fx-background-color: #C084FC;
     -fx-text-fill: white;
 }
+.adminDashboard {
+    -fx-background-color: linear-gradient(
+            to bottom right,
+            #75419A,
+            #39205F,
+            #1D1038,
+            #100A24
+    );
+}
 
+.adminButton {
+    -fx-background-color: #9B59C8;
+    -fx-text-fill: white;
+    -fx-background-radius: 30px;
+    -fx-font-weight: bold;
+}
+
+adminButton:hover {
+    -fx-background-color: #B276D8;
+}

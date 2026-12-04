@@ -14,6 +14,7 @@ import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 import java.io.IOException;
+import javafx.scene.Parent;
 
 public class LoginController {
     @FXML
@@ -91,7 +92,7 @@ public class LoginController {
         try {
             user = AuthService.login(email, password);   // also saves the user in Session
         } catch (AuthService.AuthException e) {
-            showError(e.getMessage());          // "Wrong email or password."
+            showError(e.getMessage());          // "Wrong email or password"
             return;
         } catch (DataAccessException e) {
             showError("Could not reach the database. Please try again.");
@@ -107,7 +108,13 @@ public class LoginController {
         }
 
         FXMLLoader fxmlLoader = new FXMLLoader(FinalApplication.class.getResource(fxml));
-        Scene scene = new Scene(fxmlLoader.load());
+        Parent root = fxmlLoader.load();
+        if (!user.isAdmin()) {
+            RegistrationController controller = fxmlLoader.getController();
+            controller.setCurrentUser(user);
+        }
+
+        Scene scene = new Scene(root);
         String css = FinalApplication.class.getResource("style.css").toExternalForm();
         scene.getStylesheets().add(css);
         Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();

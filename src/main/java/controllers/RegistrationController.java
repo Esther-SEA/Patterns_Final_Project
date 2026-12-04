@@ -13,6 +13,8 @@ import javafx.scene.control.*;
 import com.example.finalproject_patterns.models.Conference;
 import javafx.scene.control.cell.PropertyValueFactory;
 
+import com.example.finalproject_patterns.service.CurrentSession;
+
 import com.example.finalproject_patterns.Database;
 import com.example.finalproject_patterns.dao.ConferenceDao;
 import com.example.finalproject_patterns.models.User;
@@ -76,6 +78,7 @@ public class RegistrationController {
     private RegistrationService registrationService = new RegistrationService();
 
     public void initialize() {
+        currentUser = CurrentSession.getCurrentUser();
         lBox.getItems().addAll("EN", "FR");
         lBox.setValue("EN");
         tName.setCellValueFactory(new PropertyValueFactory<>("title"));
@@ -147,6 +150,9 @@ public class RegistrationController {
             cancel.setText("Annuler l'inscription");
             logout.setText("Déconnexion");
             title2.setText("Mes conférences");
+            conferenceColumn.setText("Conférence");
+            dateColumn.setText("Date");
+            statusColumn.setText("Status");
         }
     }
 
@@ -248,14 +254,19 @@ public class RegistrationController {
     @FXML
     private void logout(ActionEvent event) {
         try {
+            CurrentSession.logout();   // forget who was logged in
+
             FXMLLoader loader = new FXMLLoader(
                     getClass().getResource("/com/example/finalproject_patterns/login.fxml")
             );
-
             Parent root = loader.load();
+            Scene scene = new Scene(root);
+            scene.getStylesheets().add(
+                    getClass().getResource("/com/example/finalproject_patterns/style.css").toExternalForm());
 
             Stage stage = (Stage) logout.getScene().getWindow();
-            stage.setScene(new Scene(root));
+            stage.setTitle("Login");
+            stage.setScene(scene);
             stage.show();
 
         } catch (Exception e) {

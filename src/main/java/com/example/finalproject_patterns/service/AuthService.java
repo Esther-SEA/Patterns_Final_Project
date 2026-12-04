@@ -27,7 +27,7 @@ public class AuthService {
      * Creates ACCOUNT + PROFILE + USER_CREDENTIALS in one transaction,
      * then logs the new user in. If any step fails, nothing is saved.
      */
-    public User signUp(String fullName, int age, String email, String password) {
+    public static User signUp(String fullName, int age, String email, String password) {
         try (Connection conn = Database.getConnection()) {
             conn.setAutoCommit(false);
             try {
@@ -39,8 +39,7 @@ public class AuthService {
                 credentialDao.create(conn, accountId, email.toLowerCase(), PasswordHasher.hash(password));
                 conn.commit();
 
-                User user = userDao.findById(conn, accountId)
-                        .orElseThrow(() -> new DataAccessException("New account could not be read back"));
+                User user = userDao.findById(conn, accountId).orElseThrow(() -> new DataAccessException("New account could not be read back"));
                 CurrentSession.login(user);
                 return user;
             } catch (RuntimeException e) {
@@ -62,8 +61,7 @@ public class AuthService {
 
             // You can't "unhash" a password: hash what was typed (with the saved salt) and compare.
             // Same message for unknown email and wrong password, so nobody can guess emails.
-            if (credential.isEmpty()
-                    || !PasswordHasher.verify(password, credential.get().getPasswordHash())) {
+            if (credential.isEmpty() || !PasswordHasher.verify(password, credential.get().getPasswordHash())) {
                 throw new AuthException("Wrong email or password.");
             }
 

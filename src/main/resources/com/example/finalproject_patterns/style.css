@@ -285,3 +285,35 @@ adminButton:hover {
 .adminB:hover {
     -fx-background-color: #A18BE8;
 }
+
+.addBg{
+    -fx-background-radius:30px;
+    -fx-border-radius: 20x;
+    -fx-background-color: linear-gradient(
+            to bottom,
+            #6C63FF,
+            rgba(255, 150, 200, 0.2)
+    );
+}
+
+.save{
+    -fx-background-radius: 30px;
+    -fx-border-radius: 30px;
+    -fx-background-color: #C084FC;
+    -fx-text-fill: white;
+}
+
+.cancel{
+    -fx-background-radius: 30px;
+    -fx-border-radius: 30px;
+    -fx-background-color:  rgba(255, 255, 255, 0.6);
+    -fx-text-fill:  #C084FC;
+}
+
+.addFields{
+    -fx-background-radius: 20px;
+    -fx-border-radius: 20px;
+    -fx-background-color:  rgba(255, 255, 255, 0.6);
+    -fx-border-color: rgba(255, 255, 255, 0.4);
+    -fx-padding: 8px;
+}

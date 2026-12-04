@@ -18,7 +18,7 @@
             </font>
         </Label>
 
-        <ChoiceBox fx:id="lBox" layoutX="573" layoutY="21" prefWidth="150" styleClass="languageBox" />
+        <ChoiceBox fx:id="lBox" layoutX="573" layoutY="21" prefWidth="150" styleClass="languageBox"  onAction="#changeLanguage"/>
 
         <TableView fx:id="conferenceTable" layoutX="30" layoutY="75" prefHeight="200" prefWidth="692" styleClass="adminDashboard">
 

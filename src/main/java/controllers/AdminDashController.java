@@ -9,13 +9,9 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-
+import javafx.scene.control.*;
 import com.example.finalproject_patterns.Database;
 import com.example.finalproject_patterns.dao.ConferenceDao;
-import javafx.scene.control.Alert;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.io.IOException;
@@ -50,6 +46,13 @@ public class AdminDashController {
     private TableColumn<Conference, Integer> tSeats;
 
     @FXML
+    private Label title;
+    @FXML
+    private Label date;
+    @FXML
+    private Label location;
+
+    @FXML
     private Button addButton;
 
     @FXML
@@ -66,13 +69,46 @@ public class AdminDashController {
 
     @FXML
     public void initialize() {
-
+        lBox.getItems().addAll("EN", "FR");
+        lBox.setValue("EN");
         tName.setCellValueFactory(new PropertyValueFactory<>("title"));
         tDate.setCellValueFactory(new PropertyValueFactory<>("startDatetime"));
         tLocation.setCellValueFactory(new PropertyValueFactory<>("venue"));
         tSeats.setCellValueFactory(new PropertyValueFactory<>("seatsLeft"));
 
         loadConferences();
+    }
+
+    @FXML
+    private ChoiceBox<String> lBox;
+
+    @FXML
+    void changeLanguage(ActionEvent event) {
+        String language = lBox.getValue();
+        if (language == null) return;
+
+        if (language.equals("FR")) {
+            title.setText("Tableau de bord");
+            tName.setText("Nom");
+            tDate.setText("Date");
+            tLocation.setText("Lieu");
+            tSeats.setText("Places restantes");
+            addButton.setText("Ajouter");
+            editButton.setText("Modifier");
+            deleteButton.setText("Supprimer");
+            registrationsButton.setText("Voir les inscriptions");
+            logout.setText("Déconnexion");
+        } else {
+            tName.setText("Name");
+            tDate.setText("Date");
+            tLocation.setText("Location");
+            tSeats.setText("Seats Left");
+            addButton.setText("Add");
+            editButton.setText("Edit");
+            deleteButton.setText("Delete");
+            registrationsButton.setText("View Registrations");
+            logout.setText("Log out");
+        }
     }
 
     public void addConference(ActionEvent event) throws IOException {
@@ -145,7 +181,7 @@ public class AdminDashController {
             e.printStackTrace();
 
             Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText("Could not open registrations.");
+            alert.setContentText("Could not open registrations");
             alert.showAndWait();
         }
     }

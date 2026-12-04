@@ -1,14 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.VBox?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="controllers.AdminRegController"
-            prefHeight="400.0" prefWidth="600.0">
+<AnchorPane prefHeight="510.0" prefWidth="819.0" styleClass="registration" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.AdminRegController">
 
+    <children>
+        <VBox spacing="12" AnchorPane.bottomAnchor="25" AnchorPane.leftAnchor="25" AnchorPane.rightAnchor="25" AnchorPane.topAnchor="25">
+
+            <Label styleClass="title" text="Registrations and Waiting List" />
+
+
+            <TableView fx:id="registrationTable" prefHeight="250.0" prefWidth="801.0" VBox.vgrow="ALWAYS">
+
+                <columns>
+                    <TableColumn fx:id="idColumn" prefWidth="110" text="Registration ID" />
+
+                    <TableColumn fx:id="accountColumn" prefWidth="110" text="Participant ID" />
+
+                    <TableColumn fx:id="conferenceColumn" prefWidth="110" text="Conference ID" />
+
+                    <TableColumn fx:id="statusColumn" prefWidth="120" text="Status" />
+
+                    <TableColumn fx:id="dateColumn" prefWidth="150" text="Registration Date" />
+
+                    <TableColumn fx:id="waitlistColumn" prefWidth="167.20003662109377" text="Waitlist Position" />
+                </columns>
+            </TableView>
+
+            <Label style="-fx-font-weight: bold;" text="Selected Registration Details" />
+
+            <TextArea fx:id="detailsArea" editable="false" prefHeight="171.0" prefWidth="801.0" promptText="Select a registration from the table to see its details..." wrapText="true" VBox.vgrow="NEVER" />
+
+            <Button onAction="#goBack" prefWidth="100" text="Back" />
+        </VBox>
+    </children>
 </AnchorPane>

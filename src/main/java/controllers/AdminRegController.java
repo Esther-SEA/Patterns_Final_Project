@@ -45,7 +45,6 @@ public class AdminRegController {
     @FXML
     public void initialize() {
 
-        // Connect the columns to the Registration attributes
         idColumn.setCellValueFactory(
                 new PropertyValueFactory<>("registrationId"));
 

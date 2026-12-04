@@ -121,12 +121,18 @@ public class AdminDashController {
 
             Parent root = loader.load();
 
+            Scene scene = new Scene(root);
+
+            scene.getStylesheets().add(
+                    getClass().getResource("/com/example/finalproject_patterns/style.css").toExternalForm()
+            );
+
             Stage stage = new Stage();
             stage.setTitle("All Registrations");
-            stage.setScene(new Scene(root));
+            stage.setScene(scene);
             stage.show();
 
-        } catch (IOException e) {
+        } catch (Exception e) {
             e.printStackTrace();
 
             Alert alert = new Alert(Alert.AlertType.ERROR);

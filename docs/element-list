@@ -1,0 +1,8 @@
+module:com.example.finalproject_patterns
+com.example.finalproject_patterns
+com.example.finalproject_patterns.dao
+com.example.finalproject_patterns.exception
+com.example.finalproject_patterns.models
+com.example.finalproject_patterns.service
+com.example.finalproject_patterns.util
+controllers

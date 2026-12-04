@@ -1,0 +1,1 @@
+moduleSearchIndex = [{"l":"com.example.finalproject_patterns"}];updateSearchResults();

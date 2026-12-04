@@ -11,7 +11,7 @@
       <TextField fx:id="startId" layoutX="32.0" layoutY="176.0" promptText="Start" />
       <TextField fx:id="endId" layoutX="32.0" layoutY="238.0" promptText="End" />
       <TextField fx:id="capacityId" layoutX="32.0" layoutY="297.0" promptText="Capacity" />
-      <Button layoutX="206.0" layoutY="237.0" mnemonicParsing="false" onAction="#saveClick" prefHeight="26.0" prefWidth="137.0" text="Save" />
-      <Button layoutX="205.0" layoutY="296.0" mnemonicParsing="false" onAction="#cancelClick" prefHeight="26.0" prefWidth="138.0" text="Cancel" />
+      <Button fx:id="saveButton" layoutX="206.0" layoutY="237.0" mnemonicParsing="false" onAction="#saveClick" prefHeight="26.0" prefWidth="137.0" text="Save" />
+      <Button fx:id="cancelButton" layoutX="205.0" layoutY="296.0" mnemonicParsing="false" onAction="#cancelClick" prefHeight="26.0" prefWidth="138.0" text="Cancel" />
    </children>
 </AnchorPane>

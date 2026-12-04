@@ -9,29 +9,29 @@
     <padding>
         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
     </padding>
-   <children>
-      <Pane prefHeight="374.0" prefWidth="314.0" styleClass="bgLogin" stylesheets="@style.css">
-         <children>
-             <Label fx:id="welcome" layoutX="67.0" layoutY="82.0" text="Login to existing Account" textFill="WHITE">
-                 <font>
-                     <Font name="Arial Rounded MT Bold" size="18.0" />
-                 </font></Label>
-            <TextField fx:id="emailID" layoutX="41.0" layoutY="121.0" prefHeight="40.0" prefWidth="273.0" promptText="Email" styleClass="logField" stylesheets="@style.css">
-               <font>
-                  <Font size="16.0" />
-               </font></TextField>
-            <Button fx:id="signupbuttonID" layoutX="245.0" layoutY="316.0" mnemonicParsing="false" onAction="#signupClick" prefHeight="31.0" prefWidth="74.0" styleClass="sign" stylesheets="@style.css" text="Sign up" />
-            <Button fx:id="loginbuttonID" layoutX="73.0" layoutY="253.0" mnemonicParsing="false" onAction="#loginClick" prefHeight="40.0" prefWidth="209.0" styleClass="login" stylesheets="@style.css" text="Login" textFill="WHITE">
-               <font>
-                  <Font name="System Bold" size="18.0" />
-               </font></Button>
-            <ChoiceBox fx:id="lBox" layoutX="193.0" layoutY="14.0" onAction="#changeLanguage" prefHeight="25.0" prefWidth="135.0" styleClass="languageBox" stylesheets="@style.css" />
-             <PasswordField fx:id="passwordID" layoutX="41.0" layoutY="187.0" prefHeight="40.0" prefWidth="273.0" promptText="Password" styleClass="signupField" stylesheets="@style.css">
-                 <font>
-                     <Font size="16.0" />
-                 </font>
-             </PasswordField>
-         </children>
-      </Pane>
-   </children>
+    <children>
+        <Pane prefHeight="374.0" prefWidth="314.0" styleClass="bgLogin" stylesheets="@style.css">
+            <children>
+                <Label fx:id="welcome" alignment="CENTER" layoutX="0.0" layoutY="82.0" prefWidth="314.0" text="Login to existing Account" textFill="WHITE">
+                    <font>
+                        <Font name="Arial Rounded MT Bold" size="18.0" />
+                    </font></Label>
+                <TextField fx:id="emailID" layoutX="41.0" layoutY="121.0" prefHeight="40.0" prefWidth="273.0" promptText="Email" styleClass="logField" stylesheets="@style.css">
+                    <font>
+                        <Font size="16.0" />
+                    </font></TextField>
+                <Button fx:id="signupbuttonID" layoutX="199.0" layoutY="316.0" mnemonicParsing="false" onAction="#signupClick" prefHeight="31.0" prefWidth="120.0" styleClass="sign" stylesheets="@style.css" text="Sign up" />
+                <Button fx:id="loginbuttonID" layoutX="73.0" layoutY="253.0" mnemonicParsing="false" onAction="#loginClick" prefHeight="40.0" prefWidth="209.0" styleClass="login" stylesheets="@style.css" text="Login" textFill="WHITE">
+                    <font>
+                        <Font name="System Bold" size="18.0" />
+                    </font></Button>
+                <ChoiceBox fx:id="lBox" layoutX="193.0" layoutY="14.0" onAction="#changeLanguage" prefHeight="25.0" prefWidth="135.0" styleClass="languageBox" stylesheets="@style.css" />
+                <PasswordField fx:id="passwordID" layoutX="41.0" layoutY="187.0" prefHeight="40.0" prefWidth="273.0" promptText="Password" styleClass="signupField" stylesheets="@style.css">
+                    <font>
+                        <Font size="16.0" />
+                    </font>
+                </PasswordField>
+            </children>
+        </Pane>
+    </children>
 </VBox>

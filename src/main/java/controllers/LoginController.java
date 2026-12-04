@@ -1,132 +1,153 @@
 package controllers;
 
-import com.example.finalproject_patterns.service.AuthService;
 import com.example.finalproject_patterns.FinalApplication;
 import com.example.finalproject_patterns.exception.DataAccessException;
 import com.example.finalproject_patterns.models.User;
+import com.example.finalproject_patterns.service.AuthService;
+import com.example.finalproject_patterns.util.LanguageManager;
+
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
+
 import java.io.IOException;
-import javafx.scene.Parent;
 
 public class LoginController {
-    @FXML
-    private Label welcome;
 
-    @FXML
-    private Button loginbuttonID;
-
-    @FXML
-    private Button signupbuttonID;
-
-    @FXML
-    private TextField emailID;
-
-
-
-    @FXML
-    private TextField passwordID;
-
-    @FXML
-    private ChoiceBox<String> lBox;
+    @FXML private Label welcome;
+    @FXML private Button loginbuttonID;
+    @FXML private Button signupbuttonID;
+    @FXML private TextField emailID;
+    @FXML private TextField passwordID;
+    @FXML private ChoiceBox<String> lBox;
 
     @FXML
     public void initialize() {
         Platform.runLater(() -> emailID.getParent().requestFocus());
+
         lBox.getItems().addAll("EN", "FR");
-        lBox.setValue("EN");
+        lBox.setValue(LanguageManager.getLanguageCode());
+
+        applyLanguage();
     }
 
     @FXML
     void changeLanguage(ActionEvent event) {
-        String language = lBox.getValue();
+        if (lBox.getValue() == null) return;
 
-        if (language.equals("EN")) {
-            welcome.setText("Login to existing Account");
-            emailID.setPromptText("Email");
-            passwordID.setPromptText("Password");
-            loginbuttonID.setText("Login");
-            signupbuttonID.setText("Sign up");
+        LanguageManager.setLanguage(lBox.getValue());
+        applyLanguage();
+    }
 
-        } else if (language.equals("FR")) {
-            welcome.setText("Connectez-vous à votre compte");
-            emailID.setPromptText("Courriel");
-            passwordID.setPromptText("Mot de passe");
-            loginbuttonID.setText("Connexion");
-            signupbuttonID.setText("Inscription");
-            welcome.setLayoutX(40);
+    private void applyLanguage() {
+        welcome.setText(LanguageManager.get("login.welcome"));
+        emailID.setPromptText(LanguageManager.get("field.email"));
+        passwordID.setPromptText(LanguageManager.get("field.password"));
+
+        loginbuttonID.setText(LanguageManager.get("login.button"));
+        signupbuttonID.setText(LanguageManager.get("login.signupLink"));
+
+        if (welcome.getScene() != null &&
+                welcome.getScene().getWindow() instanceof Stage stage) {
+            stage.setTitle(LanguageManager.get("title.login"));
         }
     }
 
     @FXML
     private void signupClick(ActionEvent event) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(FinalApplication.class.getResource("signup.fxml"));
-        Scene scene = new Scene(fxmlLoader.load());
-        Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-        String css = FinalApplication.class.getResource("style.css").toExternalForm();
+        FXMLLoader loader = new FXMLLoader(
+                FinalApplication.class.getResource("signup.fxml")
+        );
+
+        Scene scene = new Scene(loader.load());
+
+        Stage stage = (Stage) ((Node) event.getSource())
+                .getScene().getWindow();
+
+        String css = FinalApplication.class
+                .getResource("style.css").toExternalForm();
+
         scene.getStylesheets().add(css);
-        stage.setTitle("Sign up");
+
+        stage.setTitle(LanguageManager.get("title.signup"));
         stage.setScene(scene);
         stage.show();
     }
 
     @FXML
     private void loginClick(ActionEvent event) throws IOException {
+
         String email = emailID.getText().trim();
         String password = passwordID.getText();
 
         if (email.isEmpty() || password.isEmpty()) {
-            showError("Please enter your email and password.");
+            showError(LanguageManager.get("login.error.fields"));
             return;
         }
 
-        // Check the email + password against the database
         User user;
+
         try {
-            user = AuthService.login(email, password);   // also saves the user in Session
+            user = AuthService.login(email, password);
+
         } catch (AuthService.AuthException e) {
-            showError(e.getMessage());          // "Wrong email or password"
+            showError(LanguageManager.get(e.getMessageKey()));
             return;
+
         } catch (DataAccessException e) {
-            showError("Could not reach the database. Please try again.");
+            showError(LanguageManager.get("login.error.database"));
             return;
         }
 
-        // Admins and participants go to different dashboards
         String fxml = "registration.fxml";
-        String title = "Participant Dashboard";
+        String titleKey = "title.participant";
+
         if (user.isAdmin()) {
             fxml = "adminDashboard.fxml";
-            title = "Administrator Dashboard";
+            titleKey = "title.admin";
         }
 
-        FXMLLoader fxmlLoader = new FXMLLoader(FinalApplication.class.getResource(fxml));
-        Parent root = fxmlLoader.load();
+        FXMLLoader loader = new FXMLLoader(
+                FinalApplication.class.getResource(fxml)
+        );
+
+        Parent root = loader.load();
+
         if (!user.isAdmin()) {
-            RegistrationController controller = fxmlLoader.getController();
+            RegistrationController controller = loader.getController();
             controller.setCurrentUser(user);
         }
 
         Scene scene = new Scene(root);
-        String css = FinalApplication.class.getResource("style.css").toExternalForm();
+
+        String css = FinalApplication.class
+                .getResource("style.css").toExternalForm();
+
         scene.getStylesheets().add(css);
-        Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-        stage.setTitle(title);
+
+        Stage stage = (Stage) ((Node) event.getSource())
+                .getScene().getWindow();
+
+        stage.setTitle(LanguageManager.get(titleKey));
         stage.setScene(scene);
         stage.show();
     }
+
     private void showError(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR, message, ButtonType.OK);
+        Alert alert = new Alert(
+                Alert.AlertType.ERROR,
+                message,
+                ButtonType.OK
+        );
+
         alert.setHeaderText(null);
-        alert.setTitle("Login");
+        alert.setTitle(LanguageManager.get("title.login"));
         alert.showAndWait();
     }
-
 }

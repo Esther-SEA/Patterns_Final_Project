@@ -6,38 +6,41 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane prefHeight="510.0" prefWidth="819.0" styleClass="registration" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.AdminRegController">
+<AnchorPane prefHeight="582.0" prefWidth="900.0" styleClass="adminDashboard" stylesheets="@style.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.AdminRegController">
 
     <children>
-        <VBox spacing="12" AnchorPane.bottomAnchor="25" AnchorPane.leftAnchor="25" AnchorPane.rightAnchor="25" AnchorPane.topAnchor="25">
+        <VBox spacing="18" AnchorPane.bottomAnchor="25" AnchorPane.leftAnchor="30" AnchorPane.rightAnchor="30" AnchorPane.topAnchor="25">
 
-            <Label styleClass="title" text="Registrations and Waiting List" />
+            <Label style="-fx-font-size: 25px;                           -fx-font-weight: bold;                           -fx-text-fill: #F4EAF2;" text="REGISTRATIONS" />
 
-
-            <TableView fx:id="registrationTable" prefHeight="250.0" prefWidth="801.0" VBox.vgrow="ALWAYS">
+            <TableView fx:id="registrationTable" prefHeight="229.0" prefWidth="839.0" styleClass="adminT" stylesheets="@style.css" VBox.vgrow="ALWAYS">
 
                 <columns>
-                    <TableColumn fx:id="idColumn" prefWidth="110" text="Registration ID" />
+                    <TableColumn fx:id="idColumn" prefWidth="120" text="Registration ID" />
 
-                    <TableColumn fx:id="accountColumn" prefWidth="110" text="Participant ID" />
+                    <TableColumn fx:id="accountColumn" prefWidth="120" text="Participant ID" />
 
-                    <TableColumn fx:id="conferenceColumn" prefWidth="110" text="Conference ID" />
+                    <TableColumn fx:id="conferenceColumn" prefWidth="120" text="Conference ID" />
 
                     <TableColumn fx:id="statusColumn" prefWidth="120" text="Status" />
 
-                    <TableColumn fx:id="dateColumn" prefWidth="150" text="Registration Date" />
+                    <TableColumn fx:id="dateColumn" prefWidth="170" text="Registration Date" />
 
-                    <TableColumn fx:id="waitlistColumn" prefWidth="167.20003662109377" text="Waitlist Position" />
+                    <TableColumn fx:id="waitlistColumn" prefWidth="188.79997558593755" text="Waitlist Position" />
                 </columns>
             </TableView>
 
-            <Label style="-fx-font-weight: bold;" text="Selected Registration Details" />
+            <Label style="-fx-font-size: 14px;                           -fx-font-weight: bold;                           -fx-text-fill: #F4EAF2;" text="SELECTED REGISTRATION DETAILS" />
 
-            <TextArea fx:id="detailsArea" editable="false" prefHeight="171.0" prefWidth="801.0" promptText="Select a registration from the table to see its details..." wrapText="true" VBox.vgrow="NEVER" />
+            <TextArea fx:id="detailsArea" editable="false" prefHeight="222.0" prefWidth="839.0" promptText="Select a registration to view its details..." styleClass="details" stylesheets="@style.css" wrapText="true" />
 
-            <Button onAction="#goBack" prefWidth="100" text="Back" />
+            <HBox alignment="CENTER_RIGHT">
+                <Button onAction="#goBack" prefWidth="110" styleClass="adminB" stylesheets="@style.css" text="Back" />
+            </HBox>
+
         </VBox>
     </children>
 </AnchorPane>

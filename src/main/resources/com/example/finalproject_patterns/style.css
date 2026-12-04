@@ -217,3 +217,71 @@ table-view,
 adminButton:hover {
     -fx-background-color: #B276D8;
 }
+
+.adminT {
+    -fx-background-color: #f4eaf2;
+    -fx-control-inner-background: #f4eaf2;
+    -fx-table-cell-border-color: #e2cddd;
+    -fx-text-background-color: #333333;
+}
+
+/* Table header */
+.adminT .column-header-background {
+    -fx-background-color: #d8b8d0;
+    -fx-background-radius: 12px 12px 0 0;
+}
+
+.adminT .column-header .label {
+    -fx-text-fill: #333333;
+    -fx-font-weight: bold;
+}
+
+/* Table rows */
+.adminT .table-row-cell {
+    -fx-background-color: #f4eaf2;
+}
+
+.adminT .table-row-cell:odd {
+    -fx-background-color: #ead9e6;
+}
+
+.adminT .table-row-cell:selected {
+    -fx-background-color: #b982ad;
+}
+
+.adminT .table-row-cell:selected .text {
+    -fx-fill: white;
+}
+
+/* Header columns */
+.adminT .column-header-background .filler,
+.adminT .column-header-background .nested-column-header,
+.adminT .column-header,
+.adminT .show-hide-columns-button {
+    -fx-background-color: transparent;
+}
+
+.adminT .column-header {
+    -fx-border-color: rgba(0, 0, 0, 0.3);
+    -fx-border-width: 0 1px 1px 0;
+}
+
+/* Details */
+.details {
+    -fx-control-inner-background: #f4eaf2;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+}
+
+/* Buttons */
+.adminB {
+    -fx-background-color: #8270C9;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 30px;
+    -fx-cursor: hand;
+}
+
+.adminB:hover {
+    -fx-background-color: #A18BE8;
+}

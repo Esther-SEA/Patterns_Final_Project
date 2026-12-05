@@ -13,14 +13,12 @@
     <children>
         <VBox spacing="18" AnchorPane.bottomAnchor="25" AnchorPane.leftAnchor="30" AnchorPane.rightAnchor="30" AnchorPane.topAnchor="25">
             <Label fx:id="heading" style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: #F4EAF2;" text="REGISTRATIONS" />
-            <TableView fx:id="registrationTable" prefHeight="229.0" prefWidth="839.0" styleClass="adminT" stylesheets="@style.css" VBox.vgrow="ALWAYS">
+            <TableView fx:id="conferenceTable" prefHeight="229.0" prefWidth="839.0" styleClass="adminT" stylesheets="@style.css" VBox.vgrow="ALWAYS">
                 <columns>
-                    <TableColumn fx:id="idColumn" prefWidth="120" text="Registration ID" />
-                    <TableColumn fx:id="accountColumn" prefWidth="120" text="Participant ID" />
-                    <TableColumn fx:id="conferenceColumn" prefWidth="120" text="Conference ID" />
-                    <TableColumn fx:id="statusColumn" prefWidth="120" text="Status" />
-                    <TableColumn fx:id="dateColumn" prefWidth="170" text="Registration Date" />
-                    <TableColumn fx:id="waitlistColumn" prefWidth="188.79997558593755" text="Waitlist Position" />
+                    <TableColumn fx:id="conferenceTitleColumn" prefWidth="280.79998817443845" text="Conference" />
+                    <TableColumn fx:id="startDateColumn" prefWidth="201.60006713867188" text="Start Date" />
+                    <TableColumn fx:id="venueColumn" prefWidth="206.39993286132812" text="Venue" />
+                    <TableColumn fx:id="capacityColumn" prefWidth="153.5999755859375" text="Capacity" />
                 </columns>
             </TableView>
             <Label fx:id="detailsHeading" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #F4EAF2;" text="SELECTED REGISTRATION DETAILS" />

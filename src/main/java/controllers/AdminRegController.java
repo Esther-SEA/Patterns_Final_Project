@@ -2,161 +2,232 @@
 package controllers;
 
 import com.example.finalproject_patterns.Database;
+import com.example.finalproject_patterns.dao.ConferenceDao;
 import com.example.finalproject_patterns.dao.RegistrationDao;
+import com.example.finalproject_patterns.models.Conference;
 import com.example.finalproject_patterns.models.Registration;
 import com.example.finalproject_patterns.util.LanguageManager;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 
 import java.sql.Connection;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class AdminRegController {
 
-    @FXML private Label heading;
-    @FXML private Label detailsHeading;
-    @FXML private Button backButton;
+    @FXML
+    private Label heading;
 
-    @FXML private TableView<Registration> registrationTable;
-    @FXML private TableColumn<Registration, Integer> idColumn;
-    @FXML private TableColumn<Registration, Integer> accountColumn;
-    @FXML private TableColumn<Registration, Integer> conferenceColumn;
-    @FXML private TableColumn<Registration, String> statusColumn;
-    @FXML private TableColumn<Registration, String> dateColumn;
-    @FXML private TableColumn<Registration, Integer> waitlistColumn;
+    @FXML
+    private Label detailsHeading;
 
-    @FXML private TextArea detailsArea;
+    @FXML
+    private Button backButton;
+
+    @FXML
+    private TableView<Conference> conferenceTable;
+
+    @FXML
+    private TableColumn<Conference, String> conferenceTitleColumn;
+
+    @FXML
+    private TableColumn<Conference, String> startDateColumn;
+
+    @FXML
+    private TableColumn<Conference, String> venueColumn;
+
+    @FXML
+    private TableColumn<Conference, String> capacityColumn;
+
+    @FXML
+    private TextArea detailsArea;
 
     @FXML
     public void initialize() {
 
-        idColumn.setCellValueFactory(
-                new PropertyValueFactory<>("registrationId"));
-
-        accountColumn.setCellValueFactory(
-                new PropertyValueFactory<>("accountId"));
-
-        conferenceColumn.setCellValueFactory(
-                new PropertyValueFactory<>("conferenceId"));
-
-        statusColumn.setCellValueFactory(cell ->
+        // Conference title
+        conferenceTitleColumn.setCellValueFactory(cell ->
                 new SimpleStringProperty(
-                        LanguageManager.statusText(
-                                cell.getValue().getStatus(),
-                                cell.getValue().getWaitlistPosition()
-                        )
+                        cell.getValue().getTitle()
                 )
         );
 
-        dateColumn.setCellValueFactory(
-                new PropertyValueFactory<>("registrationDate"));
+        // Conference start date
+        startDateColumn.setCellValueFactory(cell ->
+                new SimpleStringProperty(
+                        cell.getValue().getStartDatetime()
+                )
+        );
 
-        waitlistColumn.setCellValueFactory(
-                new PropertyValueFactory<>("waitlistPosition"));
+        // Conference venue
+        venueColumn.setCellValueFactory(cell ->
+                new SimpleStringProperty(
+                        cell.getValue().getVenue() == null
+                                ? "N/A"
+                                : cell.getValue().getVenue()
+                )
+        );
 
-        registrationTable.getSelectionModel()
+        // Conference capacity
+        capacityColumn.setCellValueFactory(cell ->
+                new SimpleStringProperty(
+                        String.valueOf(cell.getValue().getCapacity())
+                )
+        );
+
+        // When a conference is selected, show its participants
+        conferenceTable.getSelectionModel()
                 .selectedItemProperty()
-                .addListener((observable, oldValue, selected) ->
-                        showDetails(selected));
+                .addListener((observable, oldConference, selectedConference) -> {
+                    showParticipants(selectedConference);
+                });
 
         applyLanguage();
-        loadRegistrations();
+        loadConferences();
     }
 
     private void applyLanguage() {
+
         heading.setText(
-                LanguageManager.get("adminReg.heading")
-                        .toUpperCase(LanguageManager.getLocale())
+                "ALL CONFERENCES"
         );
 
         detailsHeading.setText(
-                LanguageManager.get("adminReg.details")
-                        .toUpperCase(LanguageManager.getLocale())
+                "PARTICIPANTS IN SELECTED CONFERENCE"
         );
 
-        backButton.setText(LanguageManager.get("btn.back"));
-        detailsArea.setPromptText(
-                LanguageManager.get("adminReg.prompt"));
+        backButton.setText(
+                LanguageManager.get("btn.back")
+        );
 
-        idColumn.setText(LanguageManager.get("adminReg.id"));
-        accountColumn.setText(LanguageManager.get("adminReg.participant"));
-        conferenceColumn.setText(LanguageManager.get("adminReg.conference"));
-        statusColumn.setText(LanguageManager.get("col.status"));
-        dateColumn.setText(LanguageManager.get("adminReg.date"));
-        waitlistColumn.setText(LanguageManager.get("adminReg.waitlist"));
+        conferenceTitleColumn.setText("Conference");
+        startDateColumn.setText("Start Date");
+        venueColumn.setText("Venue");
+        capacityColumn.setText("Capacity");
     }
 
-    private void loadRegistrations() {
+    // Load all conferences into the table
+    private void loadConferences() {
+
         try (Connection conn = Database.getConnection()) {
-            RegistrationDao dao = new RegistrationDao();
 
-            List<Registration> registrations = dao.findAll(conn);
+            ConferenceDao dao = new ConferenceDao();
 
-            registrationTable.getItems().setAll(registrations);
+            List<Conference> conferences = dao.findAll(conn);
+
+            conferenceTable.getItems().setAll(conferences);
+
+            detailsArea.clear();
 
         } catch (Exception e) {
+
             e.printStackTrace();
 
             Alert alert = new Alert(
                     Alert.AlertType.ERROR,
-                    LanguageManager.get("error.loadRegistrations"),
+                    "Could not load conferences.",
                     ButtonType.OK
             );
 
             alert.setHeaderText(null);
-            alert.setTitle(
-                    LanguageManager.get("title.allRegistrations")
-            );
-
+            alert.setTitle("Error");
             alert.showAndWait();
         }
     }
 
-    private void showDetails(Registration selected) {
-        if (selected == null) {
+    // Display every participant registered for the selected conference
+    private void showParticipants(Conference conference) {
+
+        if (conference == null) {
             detailsArea.clear();
             return;
         }
 
-        String waitlistPosition =
-                selected.getWaitlistPosition() == null
-                        ? LanguageManager.get("adminReg.na")
-                        : selected.getWaitlistPosition().toString();
+        StringBuilder details = new StringBuilder();
 
-        detailsArea.setText(
-                LanguageManager.get("adminReg.id") + ": "
-                        + selected.getRegistrationId() + "\n" +
+        details.append("CONFERENCE: ")
+                .append(conference.getTitle())
+                .append("\n");
 
-                        LanguageManager.get("adminReg.participant") + ": "
-                        + selected.getAccountId() + "\n" +
+        details.append("====================================\n\n");
 
-                        LanguageManager.get("adminReg.conference") + ": "
-                        + selected.getConferenceId() + "\n" +
+        try (Connection conn = Database.getConnection()) {
 
-                        LanguageManager.get("col.status") + ": "
-                        + LanguageManager.statusText(
-                        selected.getStatus(),
-                        selected.getWaitlistPosition()
-                ) + "\n" +
+            RegistrationDao dao = new RegistrationDao();
 
-                        LanguageManager.get("adminReg.date") + ": "
-                        + selected.getRegistrationDate() + "\n" +
+            List<Registration> allRegistrations =
+                    dao.findAllWithDetails(conn);
 
-                        LanguageManager.get("adminReg.waitlist") + ": "
-                        + waitlistPosition
-        );
+            List<Registration> participants = allRegistrations.stream()
+                    .filter(registration ->
+                            registration.getConferenceId()
+                                    == conference.getConferenceId())
+                    .collect(Collectors.toList());
+
+            if (participants.isEmpty()) {
+
+                details.append("No participants registered for this conference.");
+
+            } else {
+
+                details.append("TOTAL PARTICIPANTS: ")
+                        .append(participants.size())
+                        .append("\n\n");
+
+                for (int i = 0; i < participants.size(); i++) {
+
+                    Registration registration = participants.get(i);
+
+                    details.append("PARTICIPANT ")
+                            .append(i + 1)
+                            .append("\n");
+
+                    details.append("Name: ")
+                            .append(registration.getParticipantName())
+                            .append("\n");
+
+                    details.append("Status: ")
+                            .append(LanguageManager.statusText(
+                                    registration.getStatus(),
+                                    registration.getWaitlistPosition()
+                            ))
+                            .append("\n");
+
+                    details.append("Registration Date: ")
+                            .append(registration.getRegistrationDate())
+                            .append("\n");
+
+                    details.append("Waitlist Position: ")
+                            .append(registration.getWaitlistPosition() == null
+                                    ? "N/A"
+                                    : registration.getWaitlistPosition())
+                            .append("\n");
+
+                    details.append("------------------------------------\n\n");
+                }
+            }
+
+            detailsArea.setText(details.toString());
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            detailsArea.setText(
+                    "Could not load participants for this conference."
+            );
+        }
     }
 
     @FXML
     private void goBack() {
-        Stage stage =
-                (Stage) registrationTable.getScene().getWindow();
+
+        Stage stage = (Stage) conferenceTable.getScene().getWindow();
 
         stage.close();
     }
 }
-

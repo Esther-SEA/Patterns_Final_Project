@@ -99,9 +99,53 @@ public class RegistrationDao {
                 "finding registration");
     }
 
-    public List<Registration> findAll(Connection conn) {
-        return findMany(conn, SELECT + "ORDER BY conference_id, status, waitlist_position",
-                null, null, "listing registrations");
+    public List<Registration> findAllWithDetails(Connection conn) {
+
+        String sql =
+                "SELECT r.registration_id, r.account_id, r.conference_id, " +
+                        "r.status, r.registration_date, r.waitlist_position, " +
+                        "p.full_name AS participant_name, " +
+                        "c.title AS conference_name " +
+                        "FROM REGISTRATION r " +
+                        "JOIN PROFILE p ON p.account_id = r.account_id " +
+                        "JOIN CONFERENCE c ON c.conference_id = r.conference_id " +
+                        "ORDER BY c.title," +
+                        "    CASE WHEN r.status = 'WAITLISTED' THEN 1 ELSE 0 END,\n" +
+                        "    p.full_name";
+
+        List<Registration> registrations = new ArrayList<>();
+
+        try (PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+
+                int position = rs.getInt("waitlist_position");
+
+                Integer waitlistPosition =
+                        rs.wasNull() ? null : position;
+
+                Registration registration = new Registration(
+                        rs.getInt("registration_id"),
+                        rs.getInt("account_id"),
+                        rs.getInt("conference_id"),
+                        rs.getString("status"),
+                        rs.getString("registration_date"),
+                        waitlistPosition,
+                        rs.getString("participant_name"),
+                        rs.getString("conference_name")
+                );
+
+                registrations.add(registration);
+            }
+
+        } catch (SQLException e) {
+            throw ExceptionTranslator.translate(
+                    "listing registrations with details", e
+            );
+        }
+
+        return registrations;
     }
 
     public List<Registration> findByAccount(Connection conn, int accountId) {

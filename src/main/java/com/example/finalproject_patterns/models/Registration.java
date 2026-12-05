@@ -8,13 +8,22 @@ public class Registration {
     private String registrationDate;
     private Integer waitlistPosition;
 
+    private String participantName;
+    private String conferenceName;
+
     public Registration(int registrationId, int accountId, int conferenceId, String status, String registrationDate, Integer waitlistPosition) {
+        this(registrationId, accountId, conferenceId, status, registrationDate, waitlistPosition, null, null);
+    }
+
+    public Registration(int registrationId, int accountId, int conferenceId, String status, String registrationDate, Integer waitlistPosition, String participantName, String conferenceName) {
         this.registrationId = registrationId;
         this.accountId = accountId;
         this.conferenceId = conferenceId;
         this.status = status;
         this.registrationDate = registrationDate;
         this.waitlistPosition = waitlistPosition;
+        this.participantName = participantName;
+        this.conferenceName = conferenceName;
     }
 
     public int getRegistrationId() {
@@ -39,6 +48,14 @@ public class Registration {
 
     public Integer getWaitlistPosition() {
         return waitlistPosition;
+    }
+
+    public String getParticipantName() {
+        return participantName;
+    }
+
+    public String getConferenceName() {
+        return conferenceName;
     }
 
     public void setStatus(String status) {
